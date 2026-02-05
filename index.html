@@ -2,12 +2,13 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Will You Be My Valentine, Bea? ❤️</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style-overrides.css">
 </head>
 <body>
     <div class="stars"></div>
@@ -48,85 +49,46 @@
     </div>
     
     <div class="container" id="mainContainer" style="display: none;">
-        <div class="hearts-background"></div>
-        
-        <div class="main-content">
-            <!-- Question Screen -->
-            <div class="question-screen" id="questionScreen">
-                <div class="rose-decoration">
-                    <span class="rose">🌹</span>
-                    <span class="sparkle sparkle-1">✨</span>
-                    <span class="sparkle sparkle-2">✨</span>
-                </div>
+        <div id="scaleWrap">
+            <div id="card">
+                <div class="hearts-background"></div>
                 
-                <div class="photo-section">
-                    <div class="photo-frame">
-                        <img src="images/36dcc493-7d8b-45d8-88dc-6d1331a2fd20.jpg" alt="Bea" class="bea-photo">
+                <div class="main-content">
+                <!-- Question Screen -->
+                <div class="question-screen" id="questionScreen">
+                    <h1 class="title">❤️ Will you be my Valentine? ❤️</h1>
+                    
+                    <div class="photo-section">
+                        <div class="photo-frame">
+                            <img src="images/36dcc493-7d8b-45d8-88dc-6d1331a2fd20.jpg" alt="Bea" class="bea-photo">
+                        </div>
+                        <div class="photo-frame">
+                            <img src="images/5be5e85d-5b47-4c3f-8997-3cd037d7f86a.jpg" alt="Bea" class="bea-photo">
+                        </div>
                     </div>
-                    <div class="photo-frame">
-                        <img src="images/5be5e85d-5b47-4c3f-8997-3cd037d7f86a.jpg" alt="Bea" class="bea-photo">
-                    </div>
-                </div>
-                
-                <p class="subtitle">For my sweet sweet babyyyy!</p>
-                
-                <div class="heart-container">
-                    <div class="big-heart" id="bigHeart">
-                        <svg viewBox="0 0 32 29.6">
-                            <defs>
-                                <linearGradient id="heartGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                                    <stop offset="0%" style="stop-color:#ff1744;stop-opacity:1" />
-                                    <stop offset="50%" style="stop-color:#f50057;stop-opacity:1" />
-                                    <stop offset="100%" style="stop-color:#e91e63;stop-opacity:1" />
-                                </linearGradient>
-                            </defs>
-                            <path fill="url(#heartGradient)" d="M23.6,0c-3.4,0-6.3,2.7-7.6,5.6C14.7,2.7,11.8,0,8.4,0C3.8,0,0,3.8,0,8.4c0,9.4,9.5,11.9,16,21.2
-                            c6.1-9.3,16-12.1,16-21.2C32,3.8,28.2,0,23.6,0z"/>
-                        </svg>
-                        <div class="heart-glow"></div>
+                    
+                    <div class="button-wrapper">
+                        <div class="button-container">
+                            <button class="yes-btn" id="yesBtn">Yes</button>
+                            <button class="no-btn" id="noBtn">No</button>
+                        </div>
                     </div>
                 </div>
 
-                <h2 class="question">
-                    <span class="question-line">Will You Be</span>
-                    <span class="question-highlight">My Valentine, Babe?</span>
-                </h2>
-                
-                <div class="button-wrapper">
-                    <div class="button-container">
-                        <button class="yes-btn" id="yesBtn">
-                            <span class="btn-content">
-                                <span class="btn-text">Yes!</span>
-                                <span class="btn-icon">💖</span>
-                            </span>
-                            <span class="btn-shine"></span>
-                        </button>
-                        <button class="no-btn" id="noBtn">
-                            <span class="btn-content">
-                                <span class="btn-text">No</span>
-                            </span>
-                        </button>
-                    </div>
-                    <p class="attempts-text" id="attemptsText"></p>
-                    <div class="hint-text" id="hintText">
-                        <span class="hint-icon">👆</span>
-                        <span>Choose wisely...</span>
+                <!-- Success Screen (hidden initially) -->
+                <div class="success-screen" id="successScreen" style="display: none;">
+                    <div class="celebration-animation">
+                        <div class="big-emoji">🎉</div>
+                        <h1 class="success-title">Yay! 💕</h1>
+                        <p class="success-message">Bea said YES!</p>
+                        <p class="success-subtitle">You've made me the happiest! ❤️</p>
                     </div>
                 </div>
             </div>
 
-            <!-- Success Screen (hidden initially) -->
-            <div class="success-screen" id="successScreen" style="display: none;">
-                <div class="celebration-animation">
-                    <div class="big-emoji">🎉</div>
-                    <h1 class="success-title">Yay! 💕</h1>
-                    <p class="success-message">Bea said YES!</p>
-                    <p class="success-subtitle">You've made me the happiest! ❤️</p>
-                </div>
+            <div class="floating-hearts" id="floatingHearts"></div>
             </div>
         </div>
-
-        <div class="floating-hearts" id="floatingHearts"></div>
     </div>
 
     <script src="script.js"></script>

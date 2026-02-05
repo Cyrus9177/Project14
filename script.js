@@ -6,11 +6,17 @@ const pinError = document.getElementById('pinError');
 const pinBtns = document.querySelectorAll('.pin-btn');
 const pinDots = document.querySelectorAll('.pin-dot');
 
+console.log('PIN buttons found:', pinBtns.length); // Debug
+
 const correctPin = '805951';
 let enteredPin = '';
 
 pinBtns.forEach(btn => {
-    btn.addEventListener('click', () => {
+    btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        console.log('Button clicked:', btn.getAttribute('data-num')); // Debug
+        
         const num = btn.getAttribute('data-num');
         
         if (num === 'clear') {
@@ -51,8 +57,15 @@ function checkPin() {
             lockScreen.classList.add('unlocking');
             setTimeout(() => {
                 lockScreen.style.display = 'none';
-                mainContainer.style.display = 'flex';
+                mainContainer.style.display = 'block';
                 mainContainer.style.animation = 'fadeIn 0.8s ease-out';
+
+                // Fit the card to the viewport after it becomes visible
+                setTimeout(() => {
+                    if (typeof window.__fitCard === 'function') {
+                        window.__fitCard();
+                    }
+                }, 0);
             }, 800);
         }, 500);
     } else {
@@ -75,8 +88,8 @@ const questionScreen = document.getElementById('questionScreen');
 const successScreen = document.getElementById('successScreen');
 const yesBtn = document.getElementById('yesBtn');
 const noBtn = document.getElementById('noBtn');
-const attemptsText = document.getElementById('attemptsText');
-const hintText = document.getElementById('hintText');
+const attemptsText = document.getElementById('attemptsText') || { style: {}, textContent: '' };
+const hintText = document.getElementById('hintText') || { style: {} };
 
 // Valentine's question logic
 let attempts = 0;
@@ -141,82 +154,32 @@ yesBtn.addEventListener('click', () => {
 function moveNoButton() {
     attempts++;
     
-    // Make No button absolute positioned after first attempt
-    if (attempts === 1) {
-        noBtn.style.position = 'absolute';
-        noBtn.style.right = 'auto';
-    }
-    
     // Hide hint after first attempt
     if (hintText) hintText.style.display = 'none';
     
-    // Get viewport dimensions
-    const container = document.querySelector('.button-container');
-    const containerRect = container.getBoundingClientRect();
-    const btnRect = noBtn.getBoundingClientRect();
-    const yesBtnRect = yesBtn.getBoundingClientRect();
+    // Make button fixed position
+    noBtn.style.position = 'fixed';
+    noBtn.style.zIndex = '10000';
     
-    // Calculate safe random position that avoids Yes button area
-    const padding = 40;
-    const avoidRadius = 200; // Increased distance to keep away from Yes button
-    let randomX, randomY;
-    let isValidPosition = false;
-    let attempts_pos = 0;
+    // Use percentage-based positioning to stay within screen
+    // Random position between 10% and 80% of viewport (leaves 10% margin on each side)
+    const randomX = 10 + Math.random() * 70; // 10% to 80%
+    const randomY = 10 + Math.random() * 70; // 10% to 80%
     
-    // Define possible quadrants (prefer upper positions)
-    const positions = [
-        { x: -1, y: -1 }, // top-left (preferred)
-        { x: 1, y: -1 },  // top-right (preferred)
-        { x: 0, y: -1.5 }, // top-center
-        { x: -1.5, y: -0.5 }, // left-upper
-        { x: 1.5, y: -0.5 }   // right-upper
-    ];
+    // Apply position using percentages
+    noBtn.style.left = randomX + '%';
+    noBtn.style.top = randomY + '%';
     
-    // Shuffle positions for randomness
-    const shuffled = positions.sort(() => Math.random() - 0.5);
+    // Reset transform to prevent any offset issues
+    noBtn.style.transform = 'translate(0, 0)';
     
-    // Try each quadrant until we find a safe position
-    for (let pos of shuffled) {
-        const baseX = pos.x * (containerRect.width / 3.5);
-        const baseY = pos.y * 70; // Negative values push upward
-        
-        randomX = baseX + (Math.random() - 0.5) * 50;
-        randomY = baseY + (Math.random() - 0.5) * 30;
-        
-        // Calculate distance from Yes button center
-        const yesBtnCenterX = 0; // Yes button stays centered
-        const yesBtnCenterY = 0;
-        
-        const distance = Math.sqrt(
-            Math.pow(randomX - yesBtnCenterX, 2) + 
-            Math.pow(randomY - yesBtnCenterY, 2)
-        );
-        
-        // Accept position if far enough from Yes button
-        if (distance > avoidRadius) {
-            isValidPosition = true;
-            break;
-        }
-    }
-    
-    // Fallback: force it to upper area if no good position found
-    if (!isValidPosition) {
-        randomX = (Math.random() - 0.5) * (containerRect.width / 2);
-        randomY = -80 - (Math.random() * 30); // Force upward
-    }
-    
-    // Shrink No button progressively
-    noBtnSize = Math.max(0.4, 1 - (attempts * 0.1));
-    
-    // Apply transformation with rotation for more dynamic movement
-    const rotation = (Math.random() - 0.5) * 30;
-    noBtn.style.transform = `translate(${randomX}px, ${randomY}px) scale(${noBtnSize}) rotate(${rotation}deg)`;
-    
-    // Grow Yes button (with a reasonable limit)
-    yesBtnScale += 0.08;
-    const maxScale = 1.6; // Cap the maximum size
+    // Grow Yes button progressively
+    yesBtnScale += 0.1;
+    const maxScale = 2; // Cap at 2x size
     yesBtnScale = Math.min(yesBtnScale, maxScale);
     yesBtn.style.transform = `scale(${yesBtnScale})`;
+    yesBtn.style.transition = 'transform 0.3s ease';
+}
     
     // Change button text
     const textIndex = Math.min(attempts, noButtonTexts.length - 1);
@@ -233,7 +196,7 @@ function moveNoButton() {
     if (attempts > 8) {
         noBtn.style.opacity = Math.max(0.2, 1 - (attempts - 8) * 0.1);
     }
-}
+
 
 function createHeartPuff(element) {
     const rect = element.getBoundingClientRect();
@@ -335,25 +298,8 @@ window.addEventListener('load', () => {
     }, 500);
 });
 
-// Periodic floating hearts
-setInterval(() => {
-    if (!hiddenMessage.classList.contains('show')) {
-        createSingleHeart();
-    }
-}, 2000);
-
-function createSingleHeart() {
-    const heartSymbols = ['❤️', '💕', '💖', '💗', '💓', '💝'];
-    const heart = document.createElement('div');
-    heart.classList.add('floating-heart');
-    heart.textContent = heartSymbols[Math.floor(Math.random() * heartSymbols.length)];
-    heart.style.left = Math.random() * 100 + '%';
-    heart.style.animationDuration = (Math.random() * 2 + 3) + 's';
-    heart.style.fontSize = (Math.random() * 1.5 + 1) + 'rem';
-    
-    floatingHeartsContainer.appendChild(heart);
-    
-    setTimeout(() => {
-        heart.remove();
-    }, 5000);
-}
+// Fit-to-viewport scaling - DISABLED (using CSS fixed positioning instead)
+(function () {
+    // Scaling disabled - main-content uses position: fixed
+    window.__fitCard = function() {};
+})();

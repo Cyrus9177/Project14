@@ -1,0 +1,53 @@
+/* Hide elements not used in new design */
+.attempts-text,
+.hint-text,
+.btn-content,
+.btn-shine,
+.rose-decoration,
+.subtitle,
+.heart-container,
+.question {
+    display: none !important;
+}
+
+/* Ensure lock screen is clickable */
+.lock-screen {
+    pointer-events: auto !important;
+    z-index: 99999 !important;
+}
+
+.lock-container {
+    pointer-events: auto !important;
+}
+
+.pin-btn {
+    pointer-events: auto !important;
+    cursor: pointer !important;
+}
+
+.yes-btn,
+.no-btn {
+    padding: 12px 40px !important;
+    font-size: 1rem !important;
+    border-radius: 8px !important;
+    min-width: 100px !important;
+}
+
+.photo-section {
+    display: flex !important;
+    gap: 2rem;
+    margin: 1rem 0 !important;
+}
+
+.photo-frame {
+    width: 100px !important;
+    height: 100px !important;
+}
+
+.button-wrapper {
+    margin-top: 1.5rem !important;
+}
+
+.button-container {
+    gap: 2rem !important;
+}
